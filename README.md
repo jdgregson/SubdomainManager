@@ -33,12 +33,8 @@ A Cloudflare Worker that provides scoped DNS record management via API keys. Eac
 
 Create API keys using the D1 database directly:
 
-```bash
-# Generate example commands
-node manage-keys.js
-
-# Create API key for ACME challenges
-wrangler d1 execute subdomain-manager --command "INSERT INTO api_keys (api_key, domain, record_type, record_pattern) VALUES ('your-generated-key', 'example.com', 'TXT', '_acme-challenge.*');"
+```sqlite
+INSERT INTO api_keys (api_key, domain, record_type, record_pattern) VALUES ('xxxkeyvalue', 'jdgregson.com', 'TXT', '_acme-challenge.subdomain.jdgregson.com');
 ```
 
 ## Usage
@@ -58,10 +54,10 @@ Content-Type: application/json
 
 ```json
 {
-	"name": "_acme-challenge.example.com",
-	"type": "TXT",
-	"content": "validation-token-123",
-	"ttl": 300
+   "name": "_acme-challenge.subdomain.jdgregson.com",
+   "type": "TXT",
+   "content": "\"validation-token-123\"",
+   "ttl": 300
 }
 ```
 
@@ -72,6 +68,20 @@ Content-Type: application/json
 	"success": true,
 	"record_id": "abc123"
 }
+```
+
+**Example:**
+
+```bash
+curl -X POST https://subdomain-manager.jdgregson.com/dns/records \
+  -H "Authorization: Bearer 11974a3a-7b28-418e-b7ba-37f55cb1ed0f" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "_acme-challenge.subdomain.jdgregson.com",
+    "type": "TXT",
+    "content": "\"validation-token-123\"",
+    "ttl": 300
+  }'
 ```
 
 ## Security

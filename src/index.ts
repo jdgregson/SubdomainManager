@@ -75,32 +75,41 @@ async function upsertDNSRecord(zoneId: string, record: DNSRecord, cfToken: strin
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
-		if (request.method !== 'POST' || !request.url.endsWith('/dns/records')) {
-			return new Response('Not Found', {status: 404});
-		}
-
-		const authHeader = request.headers.get('Authorization');
-		if (!authHeader?.startsWith('Bearer ')) {
-			return new Response('Unauthorized', {status: 401});
-		}
-
-		const apiKey = authHeader.slice(7);
-		const permissions = await getApiKeyPermissions(env.DB, apiKey);
-		if (!permissions) {
-			return new Response('Forbidden', {status: 403});
-		}
-
-		const record = (await request.json()) as DNSRecord;
-		if (!validateRecord(record, permissions)) {
-			return new Response('Invalid record', {status: 400});
-		}
-
-		const zoneId = await getZoneId(permissions.domain, env.CF_API_TOKEN);
-		if (!zoneId) {
-			return new Response('Zone not found', {status: 404});
-		}
-
 		try {
+			if (request.method !== 'POST' || !request.url.endsWith('/dns/records')) {
+				return new Response('Not Found', {status: 404});
+			}
+
+			const authHeader = request.headers.get('Authorization');
+			if (!authHeader?.startsWith('Bearer ')) {
+				return new Response('Unauthorized', {status: 401});
+			}
+
+			const apiKey = authHeader.slice(7);
+			const permissions = await getApiKeyPermissions(env.DB, apiKey);
+			if (!permissions) {
+				return new Response('Forbidden', {status: 403});
+			}
+
+			let record: DNSRecord;
+			try {
+				record = (await request.json()) as DNSRecord;
+			} catch {
+				return new Response('Invalid JSON', {status: 400});
+			}
+
+			if (!record.name || !record.type || !record.content) {
+				return new Response('Missing required fields', {status: 400});
+			}
+			if (!validateRecord(record, permissions)) {
+				return new Response('Invalid record', {status: 400});
+			}
+
+			const zoneId = await getZoneId(permissions.domain, env.CF_API_TOKEN);
+			if (!zoneId) {
+				return new Response('Zone not found', {status: 404});
+			}
+
 			const recordId = await upsertDNSRecord(zoneId, record, env.CF_API_TOKEN);
 			return Response.json({success: true, record_id: recordId});
 		} catch (error) {
