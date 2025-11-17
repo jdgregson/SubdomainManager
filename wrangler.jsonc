@@ -16,6 +16,13 @@
 			"pattern": "subdomain-manager.jdgregson.com",
 			"custom_domain": true
 		}
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "subdomain-manager",
+			"database_id": "2b5f36c6-1f6e-446e-bfaa-331d8e0e192c"
+		}
 	]
 	/**
 	 * Smart Placement

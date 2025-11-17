@@ -1,0 +1,8 @@
+CREATE TABLE api_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  api_key TEXT UNIQUE NOT NULL,
+  domain TEXT NOT NULL,
+  record_type TEXT NOT NULL,
+  record_pattern TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
